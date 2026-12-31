@@ -160,7 +160,7 @@ def mp3_medata_remove(src_dir, dest_dir):
 
         try:
             shutil.move(str(mp3_file), str(target))
-            print(f"Moved: {mp3_file.name} -> {target.name}")
+            print(f"Moved: {mp3_file.name}")
         except FileNotFoundError:
             print(f"Exception: Source vanished: {mp3_file.name}")
         except PermissionError:
@@ -168,6 +168,16 @@ def mp3_medata_remove(src_dir, dest_dir):
                 f"Exception: File locked (close it in other apps): {mp3_file.name}")
         except OSError as e:
             print(f"Exception: Move failed for {mp3_file.name}: {e}")
+
+
+def mp3_file_counter(dir):
+    counter = 0
+    src = Path(dir)
+
+    for f in src.iterdir():
+        if f.is_file() and f.suffix.lower() == ".mp3":
+            counter += 1
+    return counter
 
 
 if __name__ == "__main__":
@@ -197,8 +207,16 @@ if __name__ == "__main__":
         else:
             sys.exit("Preperation: Cancelled!")
 
+    # Count mp3 files before processing, this is after all the validations
+    pre_process_mp3_counter = mp3_file_counter(src_dir)
+
     # Running main() program
     main_result = main()
     if main_result == False:
         sys.exit()
     mp3_medata_remove(src_dir, dest_dir)
+
+    # Count mp3 files after processing
+    post_process_mp3_counter = mp3_file_counter(dest_dir)
+    print(
+        f"Total moved: There were {pre_process_mp3_counter}, and moved {post_process_mp3_counter}!")
