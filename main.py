@@ -87,7 +87,7 @@ def prep_terminal(input_str="", yes_str="", no_str=""):
 
 def main():
     result = False
-    print("Welcome! Type 'help' for commands, 'exit' to quit")
+    print("Welcome! Type 'help' for commands, 'exit' to quit, 'convert' to remove metadata")
 
     while True:
         try:
@@ -100,7 +100,7 @@ def main():
                 result = False
                 break
             elif command == "help":
-                print("Commands: help, exit")
+                print("Commands: Type 'help' for commands, 'exit' to quit, 'convert' to remove metadata")
             elif command == "convert":
                 print("Executing Convert...")
                 result = True
