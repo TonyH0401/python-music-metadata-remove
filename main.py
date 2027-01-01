@@ -8,7 +8,10 @@ from mutagen import id3, apev2
 load_dotenv()
 
 # Constant:
-BASE_PATH = os.path.dirname(os.path.abspath(__file__))
+if getattr(sys, 'frozen', False):
+    BASE_PATH = os.path.dirname(sys.executable)  # Packaged as .exe
+else:
+    BASE_PATH = os.path.dirname(os.path.abspath(__file__))  # Running as .py
 SRC_DIR = "raw_music_src"
 DEST_DIR = "convert_music_dest"
 
@@ -100,9 +103,10 @@ def main():
                 result = False
                 break
             elif command == "help":
-                print("Commands: Type 'help' for commands, 'exit' to quit, 'convert' to remove metadata")
+                print(
+                    "Commands: Type 'help' for commands, 'exit' to quit, 'convert' to remove metadata")
             elif command == "convert":
-                print("Executing Convert...")
+                print("Executing Conversion...")
                 result = True
                 break
             else:
@@ -180,6 +184,13 @@ def mp3_file_counter(dir):
     return counter
 
 
+def exit_program(str):
+    if str:
+        print(f"{str}")
+    input("Press any key to exit...")
+    sys.exit()
+
+
 if __name__ == "__main__":
     src_dir = os.path.join(BASE_PATH, SRC_DIR)
     dest_dir = os.path.join(BASE_PATH, DEST_DIR)
@@ -191,21 +202,21 @@ if __name__ == "__main__":
         print("Validation: Both directories (src/ and dest/) exist!")
         # Check if src_dir is empty
         if not any(Path(src_dir).iterdir()):
-            sys.exit(
+            exit_program(
                 "Validation: The src/ directory is empty, please populate them with .mp3 files and restart!")
         # Check if src_dir has non-mp3 files
         if has_non_mp3_files(src_dir) == True:
-            sys.exit(
+            exit_program(
                 "Validation: The src/ directory has non-mp3 files, please remove them and restart!")
     else:
         # Create src_dir/ and dest_dir/ if not exist
         src_and_dest_dir_prep_result = src_and_dest_dir_prep(
             src_dir_exist, dest_dir_exist)
         if src_and_dest_dir_prep_result == True:
-            sys.exit(
+            exit_program(
                 "Preperation: Completed, please populate with .mp3 files and restart to convert!")
         else:
-            sys.exit("Preperation: Cancelled!")
+            exit_program("Preperation: Cancelled!")
 
     # Count mp3 files before processing, this is after all the validations
     pre_process_mp3_counter = mp3_file_counter(src_dir)
@@ -213,10 +224,11 @@ if __name__ == "__main__":
     # Running main() program
     main_result = main()
     if main_result == False:
-        sys.exit()
+        exit_program("")
     mp3_medata_remove(src_dir, dest_dir)
 
     # Count mp3 files after processing
     post_process_mp3_counter = mp3_file_counter(dest_dir)
     print(
         f"Total moved: There were {pre_process_mp3_counter}, and moved {post_process_mp3_counter}!")
+    exit_program("")
